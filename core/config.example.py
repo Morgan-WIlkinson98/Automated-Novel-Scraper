@@ -35,3 +35,7 @@ CHAPTERS_DB = "chapters.db"
 
 # Export Configuration
 EXPORT_DIR = "exports"
+
+# Flask session signing key — leave unset to have one generated and
+# persisted here automatically on first run
+FLASK_SECRET_KEY = None
