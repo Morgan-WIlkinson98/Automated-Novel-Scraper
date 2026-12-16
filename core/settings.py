@@ -15,7 +15,20 @@ class Settings:
     """Application settings loaded from environment variables and config file."""
     
     CONFIG_PATH = Path("config.py")
-    
+
+    # Keys whose values are credentials — masked out of
+    # to_dict(hide_secrets=True) so GET /api/config (served on 0.0.0.0)
+    # doesn't hand live session cookies, the private feed URL, or the
+    # service-account JSON to anyone who can reach the port.
+    SECRET_KEYS = frozenset({
+        'RSS_FEED_URL',
+        'FIREBASE_SERVICE_ACCOUNT_JSON',
+        'NOVELUPDATES_PASSWORD',
+        'NOVELUPDATES_COOKIES',
+        'EXTRA_HTTP_HEADERS',
+    })
+    SECRET_MASK = '******'
+
     # Default values
     DEFAULTS: Dict[str, Any] = {
         # Keyed personal feed URL — set via env (NU_RSS_FEED_URL secret) or
@@ -134,6 +147,10 @@ class Settings:
         
         for key in self.DEFAULTS.keys():
             value = data.get(key, self.DEFAULTS[key])
+            if key in self.SECRET_KEYS and value == self.SECRET_MASK:
+                # A masked placeholder posted back must not overwrite the
+                # real secret — keep the currently configured value.
+                value = getattr(self, key, self.DEFAULTS[key])
             lines.append(self._format_config_line(key, value))
             lines.append('')
         
@@ -188,8 +205,8 @@ class Settings:
         result = {}
         for key in self.DEFAULTS.keys():
             value = getattr(self, key, self.DEFAULTS[key])
-            if hide_secrets and key == 'NOVELUPDATES_PASSWORD' and value:
-                value = '******'
+            if hide_secrets and key in self.SECRET_KEYS and value:
+                value = self.SECRET_MASK
             result[key] = value
         return result
 
