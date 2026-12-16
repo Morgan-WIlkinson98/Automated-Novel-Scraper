@@ -5,12 +5,13 @@ Run this to check if your credentials work.
 
 import feedparser
 import requests
-from core.config import (
-    RSS_FEED_URL,
-    NOVELUPDATES_USERNAME,
-    NOVELUPDATES_PASSWORD,
-    NOVELUPDATES_COOKIES,
-)
+from core.settings import get_settings
+
+_settings = get_settings()
+RSS_FEED_URL = _settings.RSS_FEED_URL
+NOVELUPDATES_USERNAME = _settings.NOVELUPDATES_USERNAME
+NOVELUPDATES_PASSWORD = _settings.NOVELUPDATES_PASSWORD
+NOVELUPDATES_COOKIES = _settings.NOVELUPDATES_COOKIES
 
 def test_rss_authentication():
     """Test if RSS feed can be fetched with authentication."""

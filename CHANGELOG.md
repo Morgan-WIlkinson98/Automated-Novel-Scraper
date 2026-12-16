@@ -17,6 +17,26 @@ Changes merged to `main`, newest first. Changes still in progress are in
 **What changed:** `EXTRA_HTTP_HEADERS` is now merged into every `requests`-based path: `politeness.polite_get` (and its robots.txt fetch), `link_resolver._get_request_kwargs`, and `rss_watcher.fetch_authenticated_feed`. The same pass wired the sibling dead knobs named in the issue thread: `polite_get` honors `MIN_DELAY_SECONDS`, `extract_chapter` passes `MIN_CHARS`/`MIN_PARAGRAPHS` to `quality_check`, and the politeness layer sends the configured `USER_AGENT` instead of its own constant. The Playwright path is deliberately untouched — forged headers trip the Cloudflare check.
 
 **Why:** Users were told these settings help with Cloudflare bypass and tuning, but nothing ever read them — the Settings UI wrote values into a void.
+### 2026-12-15 — Point `auth/` helpers at `core.settings` and drop the stale `core/config.py`
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#50](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/50)
+- **Pull request:** [#74](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/74) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/74/files)
+
+**What changed:** `auth/test_auth.py` now resolves credentials through `core.settings.get_settings()` like the rest of the app instead of importing `core.config`. `auth/set_cookies.py`'s default target moved from `core/config.py` to the repo-root `config.py` the app actually reads, and its replace now covers a multi-line `NOVELUPDATES_COOKIES` dict (the old one-line regex left orphaned cookie lines behind) and appends the assignment when none exists. The stale `core/config.py` duplicate was deleted from the working tree — it was never tracked, so the fix is that nothing references it anymore. Docs updated to match.
+
+**Why:** The auth helpers read and wrote a credentials file the application never uses, so edits made via the Settings UI were invisible to them and vice versa. One credentials file — root `config.py`, gitignored — ends the split-brain.
+### 2026-12-15 — Fix missing `urlparse` import in `web_ui.py`
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#49](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/49)
+- **Pull request:** [#73](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/73) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/73/files)
+
+**What changed:** Added `from urllib.parse import urlparse` to `web_ui.py`'s imports. The site-override fallback in `_process_chapter_downloads` calls `urlparse(final_url).netloc`, which raised `NameError` on any download that reached that path.
+
+**Why:** The fallback exists to rescue chapters that fail generic extraction; the missing import meant it always failed instead.
 
 
 ### 2026-12-13 - Centralize repo rules into the global ruleset

@@ -24,9 +24,9 @@
 3. **Built-in defaults** — used when neither of the above sets a value.
 
 There is also a `core/config.example.py` template — copy from it, don't
-edit it. A stale second copy of credentials (`core/config.py`) may exist on
-your disk from before the package layout — it is not imported by the app; see
-[08 — Known limitations](08-known-limitations-and-enhancements.md).
+edit it. If a stale `core/config.py` still exists on your disk from before
+the package layout, delete it — nothing imports it, and the auth helpers
+write the root `config.py` like everything else.
 
 ## Settings reference
 
@@ -73,7 +73,7 @@ your disk from before the package layout — it is not imported by the app; see
 |---|---|---|
 | GitHub repo Secrets | `NU_RSS_FEED_URL`, `NU_COOKIES`, `FIREBASE_SERVICE_ACCOUNT_JSON` | The intended home; read by `poll.yml` |
 | Root `config.py` | Local credentials/cookies | Gitignored — **do not commit** |
-| `core/config.py` | Older duplicate of the above | Gitignored; not imported by the app — see [08](08-known-limitations-and-enhancements.md) |
+| `core/config.py` | Older duplicate of the above | Removed — the app and `auth/` helpers all use the root `config.py` via `core.settings` ([#50](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/50)) |
 | Firestore documents | SA-authenticated data | Public-read rules mean chapter text is world-readable — acceptable for this project, worth knowing |
 
 Never paste real cookie/password values into docs, issues, or PRs. One
