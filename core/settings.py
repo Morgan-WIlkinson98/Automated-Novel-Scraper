@@ -4,6 +4,8 @@ Clean configuration management with environment variable and config file support
 """
 
 import os
+import re
+import secrets
 import logging
 from pathlib import Path
 from typing import Optional, Dict, Any
@@ -56,6 +58,10 @@ class Settings:
         # portable; override in config.py/env for a different location.
         'EXPORT_DIR_MAC': 'exports',
         'EXPORT_DIR_WINDOWS': 'exports',
+        # Flask session-signing key — env/config.py override; generated
+        # once and persisted to config.py when unset. Never serialized
+        # by to_dict() so /api/config can't leak it.
+        'FLASK_SECRET_KEY': None,
     }
     
     @classmethod
@@ -80,8 +86,38 @@ class Settings:
                 settings.EXPORT_DIR = os.path.expandvars(settings.EXPORT_DIR_WINDOWS)
             else:
                 settings.EXPORT_DIR = settings.EXPORT_DIR_MAC
-        
+
+        # Flask session key: env/config.py win; otherwise generate once and
+        # persist so restarts don't invalidate sessions.
+        if settings.FLASK_SECRET_KEY is None:
+            settings.FLASK_SECRET_KEY = secrets.token_hex(32)
+            settings._persist_secret_key()
+
         return settings
+
+    def _persist_secret_key(self):
+        """Append the generated FLASK_SECRET_KEY to config.py so it
+        survives restarts. Read-only mounts (e.g. Docker's :ro config
+        volume) just get a warning — the key still works for the run."""
+        try:
+            path = self.CONFIG_PATH
+            line = f"FLASK_SECRET_KEY = {self.FLASK_SECRET_KEY!r}\n"
+            if path.exists():
+                content = path.read_text()
+                if re.search(r'^FLASK_SECRET_KEY\s*=', content, re.MULTILINE):
+                    return
+                with path.open('a') as f:
+                    f.write("\n# Flask session signing key (auto-generated)\n" + line)
+            else:
+                path.write_text(
+                    '"""\nConfiguration file for the novel scraper.\n'
+                    'Contains credentials and settings.\n"""\n\n'
+                    '# Flask session signing key (auto-generated)\n' + line)
+            logger.info("Persisted generated FLASK_SECRET_KEY to config.py")
+        except OSError as e:
+            logger.warning(
+                f"Could not persist FLASK_SECRET_KEY to {self.CONFIG_PATH}: {e}"
+                " — sessions will not survive restart")
     
     def _load_from_file(self):
         """Load settings from config.py file."""
@@ -148,7 +184,9 @@ class Settings:
         ]
         
         for key in self.DEFAULTS.keys():
-            value = data.get(key, self.DEFAULTS[key])
+            # Keys the form doesn't send (e.g. FLASK_SECRET_KEY) keep their
+            # current value rather than being reset to the static default.
+            value = data.get(key, getattr(self, key, self.DEFAULTS[key]))
             if key in self.SECRET_KEYS and value == self.SECRET_MASK:
                 # A masked placeholder posted back must not overwrite the
                 # real secret — keep the currently configured value.
@@ -199,6 +237,7 @@ class Settings:
             'EXPORT_DIR': 'Active export directory for EPUB files (auto-resolved if empty)',
             'EXPORT_DIR_MAC': 'Default export directory on macOS/Linux (repo-relative)',
             'EXPORT_DIR_WINDOWS': 'Default export directory on Windows (repo-relative)',
+            'FLASK_SECRET_KEY': 'Flask session signing key (auto-generated and persisted if unset)',
         }
         return comments.get(key)
     
@@ -206,6 +245,8 @@ class Settings:
         """Convert settings to dictionary."""
         result = {}
         for key in self.DEFAULTS.keys():
+            if key == 'FLASK_SECRET_KEY':
+                continue  # never serialized — not even unmasked
             value = getattr(self, key, self.DEFAULTS[key])
             if hide_secrets and key in self.SECRET_KEYS and value:
                 value = self.SECRET_MASK
