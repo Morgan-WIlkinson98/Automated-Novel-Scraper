@@ -56,7 +56,7 @@ Filed in the 2026-10-10 pass:
 |---|---|
 | [#49](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/49) | `web_ui.py:631` uses `urlparse` without importing it — NameError on the `/api/series/<name>/download` fallback path (caught by the broad `except`, so the chapter is skipped) |
 | [#50](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/50) | ~~`auth/` helpers import `core.config` — a stale credentials duplicate the app never reads~~ **Fixed** — helpers now use `core.settings`; delete any stale `core/config.py` on your disk |
-| [#51](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/51) | `GET /api/config` returns session cookies and the private feed URL — `hide_secrets` only masks the password; UI binds `0.0.0.0` |
+| [#51](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/51) | ~~`GET /api/config` returns session cookies and the private feed URL — `hide_secrets` only masks the password~~ **Fixed** — `SECRET_KEYS` masking covers cookies, feed URL, service-account JSON, and extra headers |
 | [#52](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/52) | `EXTRA_HTTP_HEADERS` is configurable but no request path sends it; `MIN_DELAY_SECONDS`, `MIN_CHARS`, `MIN_PARAGRAPHS` are likewise settable but unread — dead config |
 | [#53](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/53) | `DB_TYPE=postgresql` is dead code — SQLite `?` placeholders throughout, `conn.row_factory` on psycopg2, no schema file, `psycopg2-binary` missing from `pyproject.toml` |
 
