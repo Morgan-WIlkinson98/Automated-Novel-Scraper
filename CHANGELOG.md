@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Change
 - **Issue:** [#53](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/53)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>/files)
+- **Pull request:** [#77](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/77) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/77/files)
 
 **What changed:** `core/database_manager.py` no longer carries a `postgresql` path — `DB_TYPE` accepts only `sqlite` (default) and `firestore`, and any other value fails loudly with a clear error instead of silently falling back to SQLite. The psycopg2-only `dict_factory` helper went with it, `psycopg2-binary` was dropped from `requirements.txt`, and the docs tables were updated.
 
