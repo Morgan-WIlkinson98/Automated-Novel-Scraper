@@ -46,8 +46,8 @@ write the root `config.py` like everything else.
 |---|---|---|
 | `DB_TYPE` | `sqlite` | `sqlite` or `firestore`. Cloud entry points refuse anything else. |
 | `POLL_INTERVAL_SECONDS` | 900 | Seconds between RSS polls in local loop mode |
-| `MIN_DELAY_SECONDS` | 5 | Per-domain politeness delay — **dead config**: `politeness.py` uses its own hardcoded `5`, ignoring this setting ([#52](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/52)) |
-| `MIN_CHARS` / `MIN_PARAGRAPHS` | 500 / 3 | Extraction quality thresholds — **dead config**: `quality_check` is always called with its own defaults ([#52](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/52)) |
+| `MIN_DELAY_SECONDS` | 5 | Per-domain politeness delay in `polite_get` |
+| `MIN_CHARS` / `MIN_PARAGRAPHS` | 500 / 3 | Extraction quality thresholds used by `extract_chapter` |
 | `SEEN_ENTRIES_DB` / `CHAPTERS_DB` | `seen_entries.db` / `chapters.db` | SQLite file paths |
 | `READING_LISTS_DIR` | `reading_lists` | Where the NU-list importer looks for `*.json` exports (manual: `python -m core.import_nu_export`) |
 | `EXPORT_DIR` | `EXPORT_DIR_MAC` on macOS/Linux, `EXPORT_DIR_WINDOWS` on Windows | Where `.epub` files and `rss_exports/` are written. **Note:** the macOS/Linux fallback is a hardcoded owner-specific absolute path, not `exports/` — set this explicitly; see [#58](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/58) |
@@ -65,7 +65,7 @@ write the root `config.py` like everything else.
 | `FIRESTORE_PROJECT` | `mw-novels` | Firestore project id |
 | `GOOGLE_CLOUD_PROJECT`, `CLOUD_RUN_REGION`, `CLOUD_RUN_EXECUTION`, `WORKER_RUN_URL` | — | Worker/job metadata; the site links `WORKER_RUN_URL` to watch executions |
 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | — | PostgreSQL path in `database_manager.py` — **incomplete**, see [08](08-known-limitations-and-enhancements.md) |
-| `EXTRA_HTTP_HEADERS` | — | Parsed by settings but not used by the request paths — dead config, see [08](08-known-limitations-and-enhancements.md) |
+| `EXTRA_HTTP_HEADERS` | — | Extra headers merged into politeness/link-resolver/RSS-feed requests (Cloudflare bypass). Not sent on the Playwright browser path — forged headers trip the bot check |
 
 ## Secrets — where they live
 
