@@ -57,16 +57,16 @@ Filed in the 2026-10-10 pass:
 | [#49](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/49) | `web_ui.py:631` uses `urlparse` without importing it — NameError on the `/api/series/<name>/download` fallback path (caught by the broad `except`, so the chapter is skipped) |
 | [#50](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/50) | ~~`auth/` helpers import `core.config` — a stale credentials duplicate the app never reads~~ **Fixed** — helpers now use `core.settings`; delete any stale `core/config.py` on your disk |
 | [#51](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/51) | ~~`GET /api/config` returns session cookies and the private feed URL — `hide_secrets` only masks the password~~ **Fixed** — `SECRET_KEYS` masking covers cookies, feed URL, service-account JSON, and extra headers |
-| [#52](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/52) | `EXTRA_HTTP_HEADERS` is configurable but no request path sends it; `MIN_DELAY_SECONDS`, `MIN_CHARS`, `MIN_PARAGRAPHS` are likewise settable but unread — dead config |
+| [#52](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/52) | ~~`EXTRA_HTTP_HEADERS` is configurable but no request path sends it; `MIN_DELAY_SECONDS`, `MIN_CHARS`, `MIN_PARAGRAPHS` are likewise settable but unread~~ **Fixed** — all four are wired into the request/extraction paths |
 | [#53](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/53) | `DB_TYPE=postgresql` is dead code — SQLite `?` placeholders throughout, `conn.row_factory` on psycopg2, no schema file, `psycopg2-binary` missing from `pyproject.toml` |
 
 Filed in the 2026-10-11 refresh:
 
 | Issue | Problem |
 |---|---|
-| [#58](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/58) | `EXPORT_DIR` falls back to a hardcoded personal path (`EXPORT_DIR_MAC`/`EXPORT_DIR_WINDOWS` in `core/settings.py`) on every non-Windows OS — wrong default for anyone else and a personal path committed to the repo |
+| [#58](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/58) | ~~`EXPORT_DIR` falls back to a hardcoded personal path (`EXPORT_DIR_MAC`/`EXPORT_DIR_WINDOWS` in `core/settings.py`) on every non-Windows OS~~ **Fixed** — both fallbacks now default to repo-relative `exports/` |
 | [#59](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/59) | Flask `app.secret_key` is a hardcoded placeholder string in `web_ui.py` — session cookies would be forgeable; unused today, unsafe default |
-| [#60](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/60) | Vendored `nu-reading-list-exporter` extension requests `host_permissions: ["*://*/"]` but only ever runs on `www.novelupdates.com` — over-broad permission |
+| [#60](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/60) | ~~Vendored `nu-reading-list-exporter` extension requests `host_permissions: ["*://*/"]` but only ever runs on `www.novelupdates.com`~~ **Fixed** — scoped to `*://www.novelupdates.com/*` |
 | [#61](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/61) | Docker route unreachable as documented — nginx only serves `Host: novelscraper.local` (default server 404s everything else) and the app container publishes no port |
 
 Separately, this refresh corrected stale doc claims rather than filing issues

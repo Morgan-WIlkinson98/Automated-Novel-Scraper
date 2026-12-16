@@ -50,7 +50,7 @@
             <div style="margin-bottom: 15px;">
                 <label for="export_dir_windows"><strong>Default Export Directory (Windows):</strong></label><br>
                 <input type="text" id="export_dir_windows" name="export_dir_windows" value="{{ config.EXPORT_DIR_WINDOWS }}" style="width: 100%; padding: 8px; margin-top: 5px;">
-                <small style="color: #666;">Use %USERNAME% to refer to the current Windows user.</small>
+                <small style="color: #666;">Defaults to the repo-relative <code>exports/</code> folder; %USERNAME% expands to the current Windows user.</small>
             </div>
         </form>
     </div>
