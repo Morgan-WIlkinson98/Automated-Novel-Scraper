@@ -7,6 +7,18 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 ## 2026
 
+### 2026-12-15 — Scope the NU exporter extension's `host_permissions` to novelupdates.com
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#60](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/60)
+- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>/files)
+
+**What changed:** `tools/nu-reading-list-exporter/manifest.json` now requests `host_permissions: ["*://www.novelupdates.com/*"]` instead of `["*://*/"]`. Every `XMLHttpRequest` in `script.js` is same-origin to `www.novelupdates.com`, so nothing else is needed.
+
+**Why:** Access to every website is exactly what Chrome Web Store review flags and what a security-conscious reader checks first; the broad grant also travels with the vendored copy if it's ever reshared.
+
+
 ### 2026-12-13 - Centralize repo rules into the global ruleset
 
 - **Status:** Approved
