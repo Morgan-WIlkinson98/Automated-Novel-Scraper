@@ -140,12 +140,11 @@ the image** by `.dockerignore`, but compose mounts `./config.py` read-only
 into `/app/config.py` when it exists — edit that file (or the commented env
 vars in `environment:`) to configure the container.
 
-**Reaching the UI:** nginx only serves the app for `Host:
-novelscraper.local` (every other Host gets a 404 from the default server in
-`nginx.conf`). Add `127.0.0.1 novelscraper.local` to `/etc/hosts`, then open
-**http://novelscraper.local/** — *not* localhost:6110. See
-[#61](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/61)
-for why this trips up a first run. Logs: `docker-compose logs -f` (also
+**Reaching the UI:** open **http://localhost/** — nginx's app server block
+is the `default_server`, so any Host (`localhost`, the machine's IP, or
+`novelscraper.local` if you add it to `/etc/hosts`) reaches the UI on port
+80. The app container itself publishes no port — all traffic goes through
+the proxy. Logs: `docker-compose logs -f` (also
 visible in the UI's Logs page, which tails the container's `/app/logs`
 mount).
 
