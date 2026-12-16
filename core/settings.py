@@ -39,8 +39,10 @@ class Settings:
         'CHAPTERS_DB': 'chapters.db',
         'READING_LISTS_DIR': 'reading_lists',
         'EXPORT_DIR': None,
-        'EXPORT_DIR_MAC': '/Users/morganwilkinson/Novel Exports',
-        'EXPORT_DIR_WINDOWS': r'C:\Users\%USERNAME%\Novel Exports',
+        # Per-OS fallbacks when EXPORT_DIR is unset — repo-relative and
+        # portable; override in config.py/env for a different location.
+        'EXPORT_DIR_MAC': 'exports',
+        'EXPORT_DIR_WINDOWS': 'exports',
     }
     
     @classmethod
@@ -178,8 +180,8 @@ class Settings:
             'SEEN_ENTRIES_DB': 'Database path for seen entries',
             'CHAPTERS_DB': 'Database path for chapters',
             'EXPORT_DIR': 'Active export directory for EPUB files (auto-resolved if empty)',
-            'EXPORT_DIR_MAC': 'Default export directory on macOS',
-            'EXPORT_DIR_WINDOWS': 'Default export directory on Windows (%USERNAME% expands to current user)',
+            'EXPORT_DIR_MAC': 'Default export directory on macOS/Linux (repo-relative)',
+            'EXPORT_DIR_WINDOWS': 'Default export directory on Windows (repo-relative)',
         }
         return comments.get(key)
     

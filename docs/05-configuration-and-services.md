@@ -24,9 +24,9 @@
 3. **Built-in defaults** — used when neither of the above sets a value.
 
 There is also a `core/config.example.py` template — copy from it, don't
-edit it. A stale second copy of credentials (`core/config.py`) may exist on
-your disk from before the package layout — it is not imported by the app; see
-[08 — Known limitations](08-known-limitations-and-enhancements.md).
+edit it. If a stale `core/config.py` still exists on your disk from before
+the package layout, delete it — nothing imports it, and the auth helpers
+write the root `config.py` like everything else.
 
 ## Settings reference
 
@@ -46,12 +46,12 @@ your disk from before the package layout — it is not imported by the app; see
 |---|---|---|
 | `DB_TYPE` | `sqlite` | `sqlite` or `firestore`. Cloud entry points refuse anything else. |
 | `POLL_INTERVAL_SECONDS` | 900 | Seconds between RSS polls in local loop mode |
-| `MIN_DELAY_SECONDS` | 5 | Per-domain politeness delay — **dead config**: `politeness.py` uses its own hardcoded `5`, ignoring this setting ([#52](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/52)) |
-| `MIN_CHARS` / `MIN_PARAGRAPHS` | 500 / 3 | Extraction quality thresholds — **dead config**: `quality_check` is always called with its own defaults ([#52](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/52)) |
+| `MIN_DELAY_SECONDS` | 5 | Per-domain politeness delay in `polite_get` |
+| `MIN_CHARS` / `MIN_PARAGRAPHS` | 500 / 3 | Extraction quality thresholds used by `extract_chapter` |
 | `SEEN_ENTRIES_DB` / `CHAPTERS_DB` | `seen_entries.db` / `chapters.db` | SQLite file paths |
 | `READING_LISTS_DIR` | `reading_lists` | Where the NU-list importer looks for `*.json` exports (manual: `python -m core.import_nu_export`) |
-| `EXPORT_DIR` | `EXPORT_DIR_MAC` on macOS/Linux, `EXPORT_DIR_WINDOWS` on Windows | Where `.epub` files and `rss_exports/` are written. **Note:** the macOS/Linux fallback is a hardcoded owner-specific absolute path, not `exports/` — set this explicitly; see [#58](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/58) |
-| `EXPORT_DIR_MAC` / `EXPORT_DIR_WINDOWS` | personal absolute paths | Fallbacks used when `EXPORT_DIR` is unset — see [#58](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/58) |
+| `EXPORT_DIR` | `EXPORT_DIR_MAC` on macOS/Linux, `EXPORT_DIR_WINDOWS` on Windows (both default to repo-relative `exports/`) | Where `.epub` files and `rss_exports/` are written |
+| `EXPORT_DIR_MAC` / `EXPORT_DIR_WINDOWS` | `exports` | Per-OS fallbacks used when `EXPORT_DIR` is unset — override in `config.py`/env for a different location |
 | `SHARED_STORAGE_PATH` | — | env-only: when set, RSS feed snapshots, `xml_exports`, and EPUB/rss exports move under `$SHARED_STORAGE_PATH/{rss-feeds,xml-exports,exports/rss_exports}` (used by `rss_watcher.py`, `data/export.py`) |
 | `SERIES_SYNC_INLINE` | off | `1` runs series-page sync in-line instead of a thread (set in `poll.yml`) |
 | `NU_HEADED` | off | `1` forces headed Chromium (set in `poll.yml`; needed on CI) |
@@ -65,7 +65,7 @@ your disk from before the package layout — it is not imported by the app; see
 | `FIRESTORE_PROJECT` | `mw-novels` | Firestore project id |
 | `GOOGLE_CLOUD_PROJECT`, `CLOUD_RUN_REGION`, `CLOUD_RUN_EXECUTION`, `WORKER_RUN_URL` | — | Worker/job metadata; the site links `WORKER_RUN_URL` to watch executions |
 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | — | PostgreSQL path in `database_manager.py` — **incomplete**, see [08](08-known-limitations-and-enhancements.md) |
-| `EXTRA_HTTP_HEADERS` | — | Parsed by settings but not used by the request paths — dead config, see [08](08-known-limitations-and-enhancements.md) |
+| `EXTRA_HTTP_HEADERS` | — | Extra headers merged into politeness/link-resolver/RSS-feed requests (Cloudflare bypass). Not sent on the Playwright browser path — forged headers trip the bot check |
 
 ## Secrets — where they live
 
@@ -73,7 +73,7 @@ your disk from before the package layout — it is not imported by the app; see
 |---|---|---|
 | GitHub repo Secrets | `NU_RSS_FEED_URL`, `NU_COOKIES`, `FIREBASE_SERVICE_ACCOUNT_JSON` | The intended home; read by `poll.yml` |
 | Root `config.py` | Local credentials/cookies | Gitignored — **do not commit** |
-| `core/config.py` | Older duplicate of the above | Gitignored; not imported by the app — see [08](08-known-limitations-and-enhancements.md) |
+| `core/config.py` | Older duplicate of the above | Removed — the app and `auth/` helpers all use the root `config.py` via `core.settings` ([#50](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/50)) |
 | Firestore documents | SA-authenticated data | Public-read rules mean chapter text is world-readable — acceptable for this project, worth knowing |
 
 Never paste real cookie/password values into docs, issues, or PRs. One
