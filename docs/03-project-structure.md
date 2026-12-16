@@ -88,7 +88,7 @@ Automated-Novel-Scrapper/
 |---|---|
 | `settings.py` | Settings resolution: environment variables over `config.py` values over defaults. Single source of truth used by everything. |
 | `config.example.py` | Template for the gitignored `config.py` (no real secrets in the repo). |
-| `database.py`, `database_manager.py` | DB abstraction; `database_manager.py` carries a partial PostgreSQL path — see [08 — Known limitations](08-known-limitations-and-enhancements.md). |
+| `database.py`, `database_manager.py` | DB abstraction. `database_manager.py` is SQLite-only; `DB_TYPE=firestore` callers route to `data.firestore_store` instead. |
 | `import_nu_export.py` | CLI (`python -m core.import_nu_export`) that imports NovelUpdates reading-list JSON exports into `series_info`. Manual step — `main.py` does not run it. |
 | `logging_config.py` | Log format/handlers shared by entry points. |
 | `exceptions.py` | Shared exception types (e.g. politeness/robots violations). |
