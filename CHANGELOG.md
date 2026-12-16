@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Fix
 - **Issue:** [#51](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/51)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>/files)
+- **Pull request:** [#75](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/75) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/75/files)
 
 **What changed:** `Settings.to_dict(hide_secrets=True)` now masks every credential-bearing key — `RSS_FEED_URL`, `NOVELUPDATES_COOKIES`, `NOVELUPDATES_PASSWORD`, `FIREBASE_SERVICE_ACCOUNT_JSON`, and `EXTRA_HTTP_HEADERS` — via a `SECRET_KEYS` set, instead of masking only the password. `save_to_file` also treats a posted-back `******` placeholder as "keep the current value" so a round-tripped masked dict can't overwrite real secrets. The `/settings` page still renders real values via `to_dict()` (unmasked), so editing is unchanged.
 
