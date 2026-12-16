@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Fix
 - **Issue:** [#60](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/60)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>/files)
+- **Pull request:** [#80](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/80) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/80/files)
 
 **What changed:** `tools/nu-reading-list-exporter/manifest.json` now requests `host_permissions: ["*://www.novelupdates.com/*"]` instead of `["*://*/"]`. Every `XMLHttpRequest` in `script.js` is same-origin to `www.novelupdates.com`, so nothing else is needed.
 
