@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 BASE_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
 
 app = Flask(__name__, template_folder=str(BASE_DIR / 'templates'))
-app.secret_key = 'novel-scraper-secret-key-change-in-production'
+app.secret_key = get_settings().FLASK_SECRET_KEY
 
 # In-memory progress tracking for background jobs
 _download_jobs = {}

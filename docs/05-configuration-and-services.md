@@ -66,6 +66,7 @@ your disk from before the package layout — it is not imported by the app; see
 | `GOOGLE_CLOUD_PROJECT`, `CLOUD_RUN_REGION`, `CLOUD_RUN_EXECUTION`, `WORKER_RUN_URL` | — | Worker/job metadata; the site links `WORKER_RUN_URL` to watch executions |
 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | — | PostgreSQL path in `database_manager.py` — **incomplete**, see [08](08-known-limitations-and-enhancements.md) |
 | `EXTRA_HTTP_HEADERS` | — | Parsed by settings but not used by the request paths — dead config, see [08](08-known-limitations-and-enhancements.md) |
+| `FLASK_SECRET_KEY` | auto-generated | Flask session-signing key for `web_ui.py`; generated once and persisted to `config.py` when unset. Never shown by `/api/config` |
 
 ## Secrets — where they live
 
@@ -76,10 +77,10 @@ your disk from before the package layout — it is not imported by the app; see
 | `core/config.py` | Older duplicate of the above | Gitignored; not imported by the app — see [08](08-known-limitations-and-enhancements.md) |
 | Firestore documents | SA-authenticated data | Public-read rules mean chapter text is world-readable — acceptable for this project, worth knowing |
 
-Never paste real cookie/password values into docs, issues, or PRs. One
-caveat in the other direction: the Flask `secret_key` in `web_ui.py`
-(line 37) is a hardcoded placeholder, not a real secret — see
-[#59](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/59).
+Never paste real cookie/password values into docs, issues, or PRs. The
+Flask `secret_key` resolves via `FLASK_SECRET_KEY` (env → `config.py` → a
+`secrets.token_hex()` value generated once and persisted to `config.py`);
+it is never exposed by `/api/config` or `to_dict()`.
 
 ## External services
 
