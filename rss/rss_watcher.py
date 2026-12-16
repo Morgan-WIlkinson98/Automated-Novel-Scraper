@@ -49,10 +49,6 @@ def init_db(path="seen_entries.db"):
         except Exception as e:
             logger.error(f"Failed to initialize database at {path}: {e}")
             raise DatabaseError(f"Failed to initialize database: {e}") from e
-    else:
-        # PostgreSQL table is created by the init script
-        logger.info("Using PostgreSQL - seen_entries table created by initialization script")
-        return db_manager
 
 
 def is_new_entry(conn, guid: str) -> bool:
@@ -70,10 +66,7 @@ def is_new_entry(conn, guid: str) -> bool:
             cur = conn.execute("SELECT 1 FROM seen_entries WHERE guid = ?", (guid,))
             is_new = cur.fetchone() is None
         else:
-            # PostgreSQL version
-            with db_manager.connect() as pg_conn:
-                cur = pg_conn.execute("SELECT 1 FROM seen_entries WHERE guid = %s", (guid,))
-                is_new = cur.fetchone() is None
+            raise DatabaseError("seen_entries is only supported in SQLite mode")
         
         logger.debug(f"Entry {guid} is_new={is_new}")
         return is_new
@@ -100,13 +93,7 @@ def mark_seen(conn, guid: str, link: str):
             )
             conn.commit()
         else:
-            # PostgreSQL version
-            with db_manager.connect() as pg_conn:
-                pg_conn.execute(
-                    "INSERT INTO seen_entries (guid, link, first_seen) VALUES (%s, %s, %s) ON CONFLICT (guid) DO NOTHING",
-                    (guid, link, time.time()),
-                )
-                pg_conn.commit()
+            raise DatabaseError("seen_entries is only supported in SQLite mode")
         
         logger.debug(f"Marked entry {guid} as seen")
     except Exception as e:
