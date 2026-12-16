@@ -66,6 +66,7 @@ write the root `config.py` like everything else.
 | `GOOGLE_CLOUD_PROJECT`, `CLOUD_RUN_REGION`, `CLOUD_RUN_EXECUTION`, `WORKER_RUN_URL` | — | Worker/job metadata; the site links `WORKER_RUN_URL` to watch executions |
 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | — | Unused — the PostgreSQL backend was removed ([#53](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/53)); `DB_TYPE` accepts only `sqlite`/`firestore` |
 | `EXTRA_HTTP_HEADERS` | — | Extra headers merged into politeness/link-resolver/RSS-feed requests (Cloudflare bypass). Not sent on the Playwright browser path — forged headers trip the bot check |
+| `FLASK_SECRET_KEY` | auto-generated | Flask session-signing key for `web_ui.py`; generated once and persisted to `config.py` when unset. Never shown by `/api/config` |
 
 ## Secrets — where they live
 
@@ -76,10 +77,10 @@ write the root `config.py` like everything else.
 | `core/config.py` | Older duplicate of the above | Removed — the app and `auth/` helpers all use the root `config.py` via `core.settings` ([#50](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/50)) |
 | Firestore documents | SA-authenticated data | Public-read rules mean chapter text is world-readable — acceptable for this project, worth knowing |
 
-Never paste real cookie/password values into docs, issues, or PRs. One
-caveat in the other direction: the Flask `secret_key` in `web_ui.py`
-(line 37) is a hardcoded placeholder, not a real secret — see
-[#59](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/59).
+Never paste real cookie/password values into docs, issues, or PRs. The
+Flask `secret_key` resolves via `FLASK_SECRET_KEY` (env → `config.py` → a
+`secrets.token_hex()` value generated once and persisted to `config.py`);
+it is never exposed by `/api/config` or `to_dict()`.
 
 ## External services
 
