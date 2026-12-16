@@ -7,6 +7,18 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 ## 2026
 
+### 2026-12-15 — Fix missing `urlparse` import in `web_ui.py`
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#49](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/49)
+- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>/files)
+
+**What changed:** Added `from urllib.parse import urlparse` to `web_ui.py`'s imports. The site-override fallback in `_process_chapter_downloads` calls `urlparse(final_url).netloc`, which raised `NameError` on any download that reached that path.
+
+**Why:** The fallback exists to rescue chapters that fail generic extraction; the missing import meant it always failed instead.
+
+
 ### 2026-12-13 - Centralize repo rules into the global ruleset
 
 - **Status:** Approved
