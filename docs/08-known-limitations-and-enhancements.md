@@ -66,7 +66,7 @@ Filed in the 2026-10-11 refresh:
 |---|---|
 | [#58](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/58) | ~~`EXPORT_DIR` falls back to a hardcoded personal path (`EXPORT_DIR_MAC`/`EXPORT_DIR_WINDOWS` in `core/settings.py`) on every non-Windows OS~~ **Fixed** — both fallbacks now default to repo-relative `exports/` |
 | [#59](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/59) | ~~Flask `app.secret_key` is a hardcoded placeholder string in `web_ui.py`~~ **Fixed** — resolved via `FLASK_SECRET_KEY` setting (env → `config.py` → generated once and persisted); never in `to_dict` |
-| [#60](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/60) | Vendored `nu-reading-list-exporter` extension requests `host_permissions: ["*://*/"]` but only ever runs on `www.novelupdates.com` — over-broad permission |
+| [#60](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/60) | ~~Vendored `nu-reading-list-exporter` extension requests `host_permissions: ["*://*/"]` but only ever runs on `www.novelupdates.com`~~ **Fixed** — scoped to `*://www.novelupdates.com/*` |
 | [#61](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/61) | Docker route unreachable as documented — nginx only serves `Host: novelscraper.local` (default server 404s everything else) and the app container publishes no port |
 
 Separately, this refresh corrected stale doc claims rather than filing issues
