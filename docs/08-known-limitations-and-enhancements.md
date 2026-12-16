@@ -58,7 +58,7 @@ Filed in the 2026-10-10 pass:
 | [#50](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/50) | ~~`auth/` helpers import `core.config` — a stale credentials duplicate the app never reads~~ **Fixed** — helpers now use `core.settings`; delete any stale `core/config.py` on your disk |
 | [#51](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/51) | ~~`GET /api/config` returns session cookies and the private feed URL — `hide_secrets` only masks the password~~ **Fixed** — `SECRET_KEYS` masking covers cookies, feed URL, service-account JSON, and extra headers |
 | [#52](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/52) | ~~`EXTRA_HTTP_HEADERS` is configurable but no request path sends it; `MIN_DELAY_SECONDS`, `MIN_CHARS`, `MIN_PARAGRAPHS` are likewise settable but unread~~ **Fixed** — all four are wired into the request/extraction paths |
-| [#53](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/53) | `DB_TYPE=postgresql` is dead code — SQLite `?` placeholders throughout, `conn.row_factory` on psycopg2, no schema file, `psycopg2-binary` missing from `pyproject.toml` |
+| [#53](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/53) | ~~`DB_TYPE=postgresql` is dead code — SQLite `?` placeholders throughout, `conn.row_factory` on psycopg2, no schema file, `psycopg2-binary` missing from `pyproject.toml`~~ **Fixed** — postgres path removed; `DB_TYPE` accepts `sqlite`/`firestore` only, anything else fails loudly |
 
 Filed in the 2026-10-11 refresh:
 

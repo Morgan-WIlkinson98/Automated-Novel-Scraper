@@ -97,10 +97,6 @@ def init_storage(path=None):
         except Exception as e:
             logger.error(f"Failed to initialize storage database at {path}: {e}")
             raise DatabaseError(f"Failed to initialize storage database: {e}") from e
-    else:
-        # PostgreSQL tables are created by the init script
-        logger.info("Using PostgreSQL - tables created by initialization script")
-        return db_manager
 
 
 def save_chapter(conn, url, series, chapter_label, title, text, method,
@@ -134,17 +130,7 @@ def save_chapter(conn, url, series, chapter_label, title, text, method,
                     "UPDATE series_info SET groups_healed = NULL WHERE series = ?",
                     (series,))
             conn.commit()
-        else:
-            # PostgreSQL uses different syntax for INSERT ... ON CONFLICT
-            with db_manager.connect() as pg_conn:
-                pg_conn.execute("""
-                    INSERT INTO chapters
-                    (url, series, chapter_label, title, text, extraction_method, fetched_at)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (url) DO NOTHING
-                """, (url, series, chapter_label, title, text, method, time.time()))
-                pg_conn.commit()
-        
+
         logger.info(f"Saved chapter: {title} ({method})")
     except Exception as e:
         logger.error(f"Failed to save chapter {url}: {e}")
@@ -252,36 +238,7 @@ def save_series_info(
                 reading_list_name, imported_at, time.time()
             ))
             conn.commit()
-        else:
-            # PostgreSQL version
-            with db_manager.connect() as pg_conn:
-                pg_conn.execute("""
-                    INSERT INTO series_info (
-                        series, url, synopsis, available_chapters,
-                        current_chapter_label, current_chapter_link,
-                        latest_chapter_label, latest_chapter_link,
-                        reading_list_name, imported_at, last_synced
-                    )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (series) DO UPDATE SET
-                        url = COALESCE(EXCLUDED.url, series_info.url),
-                        synopsis = COALESCE(EXCLUDED.synopsis, series_info.synopsis),
-                        available_chapters = COALESCE(EXCLUDED.available_chapters, series_info.available_chapters),
-                        current_chapter_label = COALESCE(EXCLUDED.current_chapter_label, series_info.current_chapter_label),
-                        current_chapter_link = COALESCE(EXCLUDED.current_chapter_link, series_info.current_chapter_link),
-                        latest_chapter_label = COALESCE(EXCLUDED.latest_chapter_label, series_info.latest_chapter_label),
-                        latest_chapter_link = COALESCE(EXCLUDED.latest_chapter_link, series_info.latest_chapter_link),
-                        reading_list_name = COALESCE(EXCLUDED.reading_list_name, series_info.reading_list_name),
-                        imported_at = COALESCE(EXCLUDED.imported_at, series_info.imported_at),
-                        last_synced = EXCLUDED.last_synced
-                """, (
-                    series, url, synopsis, available_chapters,
-                    current_chapter_label, current_chapter_link,
-                    latest_chapter_label, latest_chapter_link,
-                    reading_list_name, imported_at, time.time()
-                ))
-                pg_conn.commit()
-        
+
         logger.info(f"Saved series info for: {series}")
     except Exception as e:
         logger.error(f"Failed to save series info for {series}: {e}")
@@ -319,21 +276,7 @@ def get_series_info(conn, series: str):
                     'imported_at': row[8],
                     'last_synced': row[9],
                 }
-        else:
-            # PostgreSQL version
-            with db_manager.connect() as pg_conn:
-                cursor = pg_conn.execute(
-                    """SELECT url, synopsis, available_chapters,
-                              current_chapter_label, current_chapter_link,
-                              latest_chapter_label, latest_chapter_link,
-                              reading_list_name, imported_at, last_synced
-                       FROM series_info WHERE series = %s""",
-                    (series,)
-                )
-                row = cursor.fetchone()
-                if row:
-                    return row
-        
+
         return {}
     except Exception as e:
         logger.error(f"Failed to get series info for {series}: {e}")

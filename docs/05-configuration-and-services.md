@@ -64,7 +64,7 @@ write the root `config.py` like everything else.
 | `WORKER_MAX_MONTHLY_RUNS` | 20 | Monthly cap on Cloud Run executions (`claim_worker_run` ledger in `novels_meta/worker_usage`) |
 | `FIRESTORE_PROJECT` | `mw-novels` | Firestore project id |
 | `GOOGLE_CLOUD_PROJECT`, `CLOUD_RUN_REGION`, `CLOUD_RUN_EXECUTION`, `WORKER_RUN_URL` | — | Worker/job metadata; the site links `WORKER_RUN_URL` to watch executions |
-| `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | — | PostgreSQL path in `database_manager.py` — **incomplete**, see [08](08-known-limitations-and-enhancements.md) |
+| `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | — | Unused — the PostgreSQL backend was removed ([#53](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/53)); `DB_TYPE` accepts only `sqlite`/`firestore` |
 | `EXTRA_HTTP_HEADERS` | — | Extra headers merged into politeness/link-resolver/RSS-feed requests (Cloudflare bypass). Not sent on the Playwright browser path — forged headers trip the bot check |
 
 ## Secrets — where they live
