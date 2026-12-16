@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 def _get_db_path() -> str:
     """Get the chapters database path from settings (SQLite only)."""
     if os.getenv("DB_TYPE", "sqlite").lower() != "sqlite":
-        raise ValueError("Database path not applicable for PostgreSQL")
+        raise ValueError("Database path is only applicable in SQLite mode")
     return get_settings().CHAPTERS_DB
 
 
@@ -57,22 +57,7 @@ def get_chapters_by_series(db_path: Optional[str] = None) -> dict:
                 chapters_by_series[series].append(dict(row))
             
             conn.close()
-        else:
-            # PostgreSQL version
-            with db_manager.connect() as conn:
-                cursor = conn.execute("""
-                    SELECT series, chapter_label, title, text, extraction_method, fetched_at
-                    FROM chapters
-                    ORDER BY series, fetched_at
-                """)
-                
-                chapters_by_series = {}
-                for row in cursor.fetchall():
-                    series = row.get('series') or 'Unknown'
-                    if series not in chapters_by_series:
-                        chapters_by_series[series] = []
-                    chapters_by_series[series].append(row)
-        
+
         logger.info(f"Retrieved {sum(len(ch) for ch in chapters_by_series.values())} chapters across {len(chapters_by_series)} series")
         return chapters_by_series
     except Exception as e:
@@ -243,17 +228,8 @@ def export_series_to_epub(series_name: str, db_path: Optional[str] = None, outpu
             chapters = [dict(row) for row in cursor]
             conn.close()
         else:
-            # PostgreSQL version
-            with db_manager.connect() as conn:
-                cursor = conn.execute("""
-                    SELECT series, chapter_label, title, text, extraction_method, fetched_at
-                    FROM chapters
-                    WHERE series = %s
-                    ORDER BY fetched_at
-                """, (series_name,))
-                
-                chapters = [row for row in cursor.fetchall()]
-        
+            raise DatabaseError("EPUB export is only supported in SQLite mode")
+
         if not chapters:
             logger.warning(f"No chapters found for series: {series_name}")
             return None
@@ -296,18 +272,8 @@ def export_selected_chapters_to_epub(series_name: str, chapter_urls: List[str], 
             chapters = [dict(row) for row in cursor]
             conn.close()
         else:
-            # PostgreSQL version
-            with db_manager.connect() as conn:
-                placeholders = ','.join('%s' for _ in chapter_urls)
-                cursor = conn.execute(f"""
-                    SELECT series, chapter_label, title, text, extraction_method, fetched_at
-                    FROM chapters
-                    WHERE series = %s AND url IN ({placeholders})
-                    ORDER BY fetched_at
-                """, (series_name, *chapter_urls))
-                
-                chapters = [row for row in cursor.fetchall()]
-        
+            raise DatabaseError("EPUB export is only supported in SQLite mode")
+
         if not chapters:
             logger.warning(f"No chapters found for series: {series_name} with selected URLs")
             return None
@@ -340,16 +306,8 @@ def get_series_list(db_path: Optional[str] = None) -> List[str]:
             series = [row[0] for row in cursor if row[0]]
             conn.close()
         else:
-            # PostgreSQL version
-            with db_manager.connect() as conn:
-                cursor = conn.execute("""
-                    SELECT DISTINCT series FROM chapters
-                    UNION
-                    SELECT DISTINCT series FROM series_info
-                    ORDER BY series
-                """)
-                series = [row[0] for row in cursor.fetchall() if row[0]]
-        
+            raise DatabaseError("Series list is only supported in SQLite mode")
+
         return series
     except Exception as e:
         logger.error(f"Failed to get series list: {e}")
@@ -395,34 +353,8 @@ def get_statistics(db_path: Optional[str] = None) -> dict:
             
             conn.close()
         else:
-            # PostgreSQL version
-            with db_manager.connect() as conn:
-                # Total chapters
-                cursor = conn.execute("SELECT COUNT(*) FROM chapters")
-                total_chapters = cursor.fetchone()[0]
-                
-                # Total series
-                cursor = conn.execute("SELECT COUNT(DISTINCT series) FROM chapters")
-                total_series = cursor.fetchone()[0]
-                
-                # Chapters by method
-                cursor = conn.execute("""
-                    SELECT extraction_method, COUNT(*) 
-                    FROM chapters 
-                    GROUP BY extraction_method
-                """)
-                by_method = {row[0]: row[1] for row in cursor.fetchall()}
-                
-                # Chapters by series
-                cursor = conn.execute("""
-                    SELECT series, COUNT(*) 
-                    FROM chapters 
-                    GROUP BY series 
-                    ORDER BY COUNT(*) DESC
-                    LIMIT 10
-                """)
-                by_series = {row[0]: row[1] for row in cursor.fetchall()}
-        
+            raise DatabaseError("Statistics are only supported in SQLite mode")
+
         return {
             'total_chapters': total_chapters,
             'total_series': total_series,
