@@ -8,7 +8,7 @@
 		"tabs"
 	],
 	"host_permissions": [
-		"*://*/"
+		"*://www.novelupdates.com/*"
 	],
 	"action": {},
 	"background": {
