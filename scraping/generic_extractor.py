@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Optional
 from scraping.politeness import polite_get
 from core.exceptions import ExtractionError, QualityError, ValidationError
+from core.settings import get_settings
 
 
 def _fetch_rendered_html(url: str, page=None) -> Optional[str]:
@@ -157,6 +158,10 @@ def extract_chapter(url: str, page=None) -> ExtractionResult:
 
     logger.info(f"Starting extraction for {url}")
 
+    settings = get_settings()
+    min_chars = settings.MIN_CHARS
+    min_paragraphs = settings.MIN_PARAGRAPHS
+
     try:
         html = fetch_html(url)
         if not html:
@@ -165,28 +170,28 @@ def extract_chapter(url: str, page=None) -> ExtractionResult:
         title, text = _extract_with_trafilatura(html, url)
         method = "trafilatura"
 
-        if not quality_check(text):
+        if not quality_check(text, min_chars, min_paragraphs):
             logger.info(f"Trafilatura quality check failed, trying readability for {url}")
             alt_title, alt_text = _extract_with_readability(html)
-            if quality_check(alt_text) and (not text or len(alt_text) > len(text)):
+            if quality_check(alt_text, min_chars, min_paragraphs) and (not text or len(alt_text) > len(text)):
                 title, text, method = alt_title, alt_text, "readability"
                 logger.info(f"Readability extraction succeeded for {url}")
 
         # Last resort: render the page with Playwright for JS-heavy sites
-        if not quality_check(text):
+        if not quality_check(text, min_chars, min_paragraphs):
             logger.info(f"Readability also failed, trying browser-rendered fetch for {url}")
             rendered_html = _fetch_rendered_html(url, page=page)
             if rendered_html:
                 logger.debug(f"Fetched rendered HTML ({len(rendered_html)} chars) for {url}")
                 rendered_title, rendered_text = _extract_with_trafilatura(rendered_html, url)
-                if not quality_check(rendered_text):
+                if not quality_check(rendered_text, min_chars, min_paragraphs):
                     rendered_title, rendered_text = _extract_with_readability(rendered_html)
-                if quality_check(rendered_text) and (not text or len(rendered_text) > len(text)):
+                if quality_check(rendered_text, min_chars, min_paragraphs) and (not text or len(rendered_text) > len(text)):
                     title, text, method = rendered_title, rendered_text, "browser"
                     logger.info(f"Browser-rendered extraction succeeded for {url}")
 
         text = clean_text(text) if text else text
-        passed = quality_check(text)
+        passed = quality_check(text, min_chars, min_paragraphs)
         char_count = len(text) if text else 0
         paragraph_count = len([p for p in text.split("\n\n") if p.strip()]) if text else 0
 
