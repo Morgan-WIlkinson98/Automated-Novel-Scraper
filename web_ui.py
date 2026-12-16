@@ -15,6 +15,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import urlparse
 from flask import Flask, render_template, jsonify, request, send_file
 from data.export import get_statistics, get_series_list, export_all_to_epub, export_series_to_epub, export_selected_chapters_to_epub
 from data.storage import get_series_info, save_series_info
