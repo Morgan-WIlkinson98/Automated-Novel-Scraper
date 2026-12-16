@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Fix
 - **Issue:** [#58](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/58)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/<n>/files)
+- **Pull request:** [#78](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/78) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/78/files)
 
 **What changed:** `EXPORT_DIR_MAC` and `EXPORT_DIR_WINDOWS` now both default to the repo-relative `exports/` folder (already gitignored) instead of an owner-specific `/Users/...` absolute path — a fresh checkout on any OS exports somewhere sensible without setting anything. The two keys remain as per-OS override knobs; `core/config.example.py` already documented `EXPORT_DIR = "exports"` and now matches reality. Docs and the settings-page hint updated.
 
