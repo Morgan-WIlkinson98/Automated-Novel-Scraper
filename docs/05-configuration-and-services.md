@@ -50,8 +50,8 @@ write the root `config.py` like everything else.
 | `MIN_CHARS` / `MIN_PARAGRAPHS` | 500 / 3 | Extraction quality thresholds used by `extract_chapter` |
 | `SEEN_ENTRIES_DB` / `CHAPTERS_DB` | `seen_entries.db` / `chapters.db` | SQLite file paths |
 | `READING_LISTS_DIR` | `reading_lists` | Where the NU-list importer looks for `*.json` exports (manual: `python -m core.import_nu_export`) |
-| `EXPORT_DIR` | `EXPORT_DIR_MAC` on macOS/Linux, `EXPORT_DIR_WINDOWS` on Windows | Where `.epub` files and `rss_exports/` are written. **Note:** the macOS/Linux fallback is a hardcoded owner-specific absolute path, not `exports/` — set this explicitly; see [#58](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/58) |
-| `EXPORT_DIR_MAC` / `EXPORT_DIR_WINDOWS` | personal absolute paths | Fallbacks used when `EXPORT_DIR` is unset — see [#58](https://github.com/Morgan-Wilkinson/Automated-Novel-Scraper/issues/58) |
+| `EXPORT_DIR` | `EXPORT_DIR_MAC` on macOS/Linux, `EXPORT_DIR_WINDOWS` on Windows (both default to repo-relative `exports/`) | Where `.epub` files and `rss_exports/` are written |
+| `EXPORT_DIR_MAC` / `EXPORT_DIR_WINDOWS` | `exports` | Per-OS fallbacks used when `EXPORT_DIR` is unset — override in `config.py`/env for a different location |
 | `SHARED_STORAGE_PATH` | — | env-only: when set, RSS feed snapshots, `xml_exports`, and EPUB/rss exports move under `$SHARED_STORAGE_PATH/{rss-feeds,xml-exports,exports/rss_exports}` (used by `rss_watcher.py`, `data/export.py`) |
 | `SERIES_SYNC_INLINE` | off | `1` runs series-page sync in-line instead of a thread (set in `poll.yml`) |
 | `NU_HEADED` | off | `1` forces headed Chromium (set in `poll.yml`; needed on CI) |
