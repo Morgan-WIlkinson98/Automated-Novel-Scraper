@@ -26,7 +26,12 @@ def _get_request_kwargs(timeout: int):
             "Connection": "keep-alive",
         },
     }
-    
+
+    # User-supplied headers (e.g. Accept/Referer captured from a real
+    # browser curl) override the defaults — the Cloudflare-bypass knob.
+    if isinstance(settings.EXTRA_HTTP_HEADERS, dict):
+        kwargs["headers"].update(settings.EXTRA_HTTP_HEADERS)
+
     cookies = settings.NOVELUPDATES_COOKIES if isinstance(settings.NOVELUPDATES_COOKIES, dict) else None
     if cookies:
         kwargs["cookies"] = cookies

@@ -17,6 +17,66 @@ Changes merged to `main`, newest first. Changes still in progress are in
 **What changed:** `core/database_manager.py` no longer carries a `postgresql` path — `DB_TYPE` accepts only `sqlite` (default) and `firestore`, and any other value fails loudly with a clear error instead of silently falling back to SQLite. The psycopg2-only `dict_factory` helper went with it, `psycopg2-binary` was dropped from `requirements.txt`, and the docs tables were updated.
 
 **Why:** The postgres path could never have worked — `?` placeholders throughout the codebase, `conn.row_factory` set on a psycopg2 connection, no schema file, and manifest drift (`psycopg2-binary` absent from `pyproject.toml`). Firestore covers the multi-writer use case, so the dead code only confused readers.
+### 2026-12-15 — Stop `GET /api/config` from leaking session cookies, feed URL, and other secrets
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#51](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/51)
+- **Pull request:** [#75](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/75) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/75/files)
+
+**What changed:** `Settings.to_dict(hide_secrets=True)` now masks every credential-bearing key — `RSS_FEED_URL`, `NOVELUPDATES_COOKIES`, `NOVELUPDATES_PASSWORD`, `FIREBASE_SERVICE_ACCOUNT_JSON`, and `EXTRA_HTTP_HEADERS` — via a `SECRET_KEYS` set, instead of masking only the password. `save_to_file` also treats a posted-back `******` placeholder as "keep the current value" so a round-tripped masked dict can't overwrite real secrets. The `/settings` page still renders real values via `to_dict()` (unmasked), so editing is unchanged.
+
+**Why:** The UI binds `0.0.0.0`, so the endpoint handed live `wordpress_logged_in_*`/`cf_clearance` cookies and the private keyed feed URL to anyone who could reach the port.
+### 2026-12-15 — Scope the NU exporter extension's `host_permissions` to novelupdates.com
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#60](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/60)
+- **Pull request:** [#80](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/80) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/80/files)
+
+**What changed:** `tools/nu-reading-list-exporter/manifest.json` now requests `host_permissions: ["*://www.novelupdates.com/*"]` instead of `["*://*/"]`. Every `XMLHttpRequest` in `script.js` is same-origin to `www.novelupdates.com`, so nothing else is needed.
+
+**Why:** Access to every website is exactly what Chrome Web Store review flags and what a security-conscious reader checks first; the broad grant also travels with the vendored copy if it's ever reshared.
+### 2026-12-15 — Make the `EXPORT_DIR` default portable instead of a hardcoded personal path
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#58](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/58)
+- **Pull request:** [#78](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/78) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/78/files)
+
+**What changed:** `EXPORT_DIR_MAC` and `EXPORT_DIR_WINDOWS` now both default to the repo-relative `exports/` folder (already gitignored) instead of an owner-specific `/Users/...` absolute path — a fresh checkout on any OS exports somewhere sensible without setting anything. The two keys remain as per-OS override knobs; `core/config.example.py` already documented `EXPORT_DIR = "exports"` and now matches reality. Docs and the settings-page hint updated.
+
+**Why:** On any machine that wasn't the owner's Mac, EPUB export targeted a foreign absolute path — it either failed on permissions or silently created a stray directory tree. The committed personal path also leaked a bit of machine layout.
+### 2026-12-15 — Wire the dead request-shaping settings into the request paths
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#52](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/52)
+- **Pull request:** [#76](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/76) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/76/files)
+
+**What changed:** `EXTRA_HTTP_HEADERS` is now merged into every `requests`-based path: `politeness.polite_get` (and its robots.txt fetch), `link_resolver._get_request_kwargs`, and `rss_watcher.fetch_authenticated_feed`. The same pass wired the sibling dead knobs named in the issue thread: `polite_get` honors `MIN_DELAY_SECONDS`, `extract_chapter` passes `MIN_CHARS`/`MIN_PARAGRAPHS` to `quality_check`, and the politeness layer sends the configured `USER_AGENT` instead of its own constant. The Playwright path is deliberately untouched — forged headers trip the Cloudflare check.
+
+**Why:** Users were told these settings help with Cloudflare bypass and tuning, but nothing ever read them — the Settings UI wrote values into a void.
+### 2026-12-15 — Point `auth/` helpers at `core.settings` and drop the stale `core/config.py`
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#50](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/50)
+- **Pull request:** [#74](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/74) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/74/files)
+
+**What changed:** `auth/test_auth.py` now resolves credentials through `core.settings.get_settings()` like the rest of the app instead of importing `core.config`. `auth/set_cookies.py`'s default target moved from `core/config.py` to the repo-root `config.py` the app actually reads, and its replace now covers a multi-line `NOVELUPDATES_COOKIES` dict (the old one-line regex left orphaned cookie lines behind) and appends the assignment when none exists. The stale `core/config.py` duplicate was deleted from the working tree — it was never tracked, so the fix is that nothing references it anymore. Docs updated to match.
+
+**Why:** The auth helpers read and wrote a credentials file the application never uses, so edits made via the Settings UI were invisible to them and vice versa. One credentials file — root `config.py`, gitignored — ends the split-brain.
+### 2026-12-15 — Fix missing `urlparse` import in `web_ui.py`
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#49](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/49)
+- **Pull request:** [#73](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/73) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/73/files)
+
+**What changed:** Added `from urllib.parse import urlparse` to `web_ui.py`'s imports. The site-override fallback in `_process_chapter_downloads` calls `urlparse(final_url).netloc`, which raised `NameError` on any download that reached that path.
+
+**Why:** The fallback exists to rescue chapters that fail generic extraction; the missing import meant it always failed instead.
 
 
 ### 2026-12-13 - Centralize repo rules into the global ruleset
