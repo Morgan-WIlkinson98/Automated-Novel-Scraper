@@ -146,7 +146,9 @@ def fetch_authenticated_feed(url: str) -> str:
         headers = {
             'User-Agent': config.USER_AGENT
         }
-        
+        if isinstance(config.EXTRA_HTTP_HEADERS, dict):
+            headers.update(config.EXTRA_HTTP_HEADERS)
+
         # Use cookies if provided
         cookies = config.NOVELUPDATES_COOKIES if isinstance(config.NOVELUPDATES_COOKIES, dict) else None
         
