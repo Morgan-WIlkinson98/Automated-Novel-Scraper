@@ -7,6 +7,17 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 ## 2026
 
+### 2026-12-28 — Install changelog-check CI on PRs
+
+- **Status:** Approved
+- **Type:** Change
+- **Issue:** [#82](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/issues/82)
+- **Pull request:** [#84](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/84) · [Files changed](https://github.com/Morgan-WIlkinson98/Automated-Novel-Scraper/pull/84/files)
+
+**What changed:** Adds `.github/workflows/changelog-check.yml` — a `pull_request`-only check that fails when a PR adds neither a `changelog/unreleased/*.md` entry nor a compiled `CHANGELOG.md` change; `skip-changelog` label is the escape hatch, matching morganwilkinson.com's shape.
+
+**Why:** The session-side changelog-gate hook only covers work done on this machine; merges through GitHub/mobile can bypass it.
+
 ### 2026-12-15 — Make the documented Docker route reachable — nginx app block is now the default server
 
 - **Status:** Approved
