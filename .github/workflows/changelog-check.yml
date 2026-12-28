@@ -1,0 +1,41 @@
+name: changelog check
+
+# Nags PRs that land changes without a changelog entry — the CI leg of
+# the "Changelog" rule in AGENTS.md (one changelog/unreleased/*.md
+# Pending entry per change, compiled into CHANGELOG.md when shipped).
+# Escape hatch: apply the `skip-changelog` label (docs/config-only PRs);
+# labeled/unlabeled events re-trigger the check.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: PR carries a changelog entry
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE" --no-tags --prune --depth=1 || true
+          CHANGED=$(git diff --name-only "origin/$BASE...HEAD")
+          printf '%s\n' "$CHANGED"
+          if printf '%s\n' "$CHANGED" | grep -qE '^changelog/unreleased/[^/]+\.md$'; then
+            echo "changelog/unreleased entry present — all good"
+            exit 0
+          fi
+          if printf '%s\n' "$CHANGED" | grep -q '^CHANGELOG\.md$'; then
+            echo "CHANGELOG.md compiled — all good"
+            exit 0
+          fi
+          echo "::error::PR adds no changelog entry — add a Pending changelog/unreleased/*.md file (or compile it into CHANGELOG.md when shipping), or apply the 'skip-changelog' label."
+          exit 1
